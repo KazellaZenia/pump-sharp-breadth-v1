@@ -19,9 +19,9 @@
 import { LAMPORTS_PER_SOL, runBot, type OrderInput } from './vendor/makefun-bot.ts';
 
 const SOL = Number(LAMPORTS_PER_SOL);
-const TARGET_STAKE = 60_000_000n; // 0.06 SOL
+const TARGET_STAKE = 40_000_000n; // 0.06 SOL
 const MIN_STAKE = 15_000_000n; // 0.015 SOL, above the 0.01 guardrail
-const MAX_ENTRIES = 64;
+const MAX_ENTRIES = 34;
 const BUY_SLIPPAGE_BPS = 800;
 const SELL_SLIPPAGE_BPS = 3000;
 
@@ -128,10 +128,10 @@ await runBot({
       const flowFlip =
         c.sellSol - h.sellSolAtEntry > 1.6 * (c.buySol - h.buySolAtEntry) + 0.5 && age > 150;
       const exit =
-        ratio >= 1.38 || // take profit
-        (h.peakRatio >= 1.16 && ratio <= h.peakRatio * 0.87) || // trailing
-        ratio <= 0.7 || // hard stop
-        age > 4500 || // time stop, about 30 minutes
+        ratio >= 1.26 || // take profit
+        (h.peakRatio >= 1.12 && ratio <= h.peakRatio * 0.9) || // trailing
+        ratio <= 0.78 || // hard stop
+        age > 2600 || // time stop, about 30 minutes
         flowFlip;
       if (exit && orders.length < state.hello.caps.max_orders_per_batch) {
         orderSeq += 1;
@@ -151,9 +151,9 @@ await runBot({
     // Guardrail pacing: 20 round trips needed. Relax the bar late if short.
     const shortfall = 24 - everBought.size;
     const relax = shortfall > 0 && elapsed > 26000 ? (elapsed > 40000 ? 2 : 1) : 0;
-    const minBuyers = relax === 2 ? 4 : relax === 1 ? 6 : 9;
-    const minRatio = relax === 2 ? 1.6 : relax === 1 ? 2.2 : 3.0;
-    const minReal = relax === 2 ? 1.2 : relax === 1 ? 1.8 : 2.5;
+    const minBuyers = relax === 2 ? 5 : relax === 1 ? 8 : 14;
+    const minRatio = relax === 2 ? 1.8 : relax === 1 ? 2.8 : 4.2;
+    const minReal = relax === 2 ? 1.5 : relax === 1 ? 2.5 : 4.0;
 
     let slots = state.hello.caps.max_open_positions - state.committedPositionCount();
     let free = state.freeCashLamports();
@@ -172,7 +172,7 @@ await runBot({
       if (batch.slot - c.lastBuySlot > 240) continue; // demand still live
       if (c.firstPrice <= 0) continue;
       const run = c.price / c.firstPrice;
-      if (run < 1.12 || run > 3.6) continue; // confirmed, not exhausted
+      if (run < 1.25 || run > 2.8) continue; // confirmed, not exhausted
       const score = c.buyers.size * Math.min(c.buySol, 12) * Math.min(run, 2.2);
       candidates.push({ mint, score });
     }
