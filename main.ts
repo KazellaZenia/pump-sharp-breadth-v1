@@ -152,7 +152,7 @@ await runBot({
     const shortfall = 24 - everBought.size;
     const relax = shortfall > 0 && elapsed > 26000 ? (elapsed > 40000 ? 2 : 1) : 0;
     const minBuyers = relax === 2 ? 5 : relax === 1 ? 8 : 12;
-    const minRatio = relax === 2 ? 1.8 : relax === 1 ? 2.8 : 5.0;
+    const minRatio = relax === 2 ? 1.8 : relax === 1 ? 2.8 : 4.2;
     const minReal = relax === 2 ? 1.5 : relax === 1 ? 2.5 : 4.0;
 
     let slots = state.hello.caps.max_open_positions - state.committedPositionCount();
@@ -172,7 +172,7 @@ await runBot({
       if (batch.slot - c.lastBuySlot > 240) continue; // demand still live
       if (c.firstPrice <= 0) continue;
       const run = c.price / c.firstPrice;
-      if (run < 0.9 || run > 1.9) continue; // confirmed, not exhausted
+      if (run < 1.15 || run > 3.2) continue; // confirmed, not exhausted
       const score = c.buyers.size * Math.min(c.buySol, 12) * Math.min(run, 2.2);
       candidates.push({ mint, score });
     }
